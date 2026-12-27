@@ -1,0 +1,46 @@
+name: Exportar catálogo y verificar el visor
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/**', '.github/workflows/catalogo.yml']
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 tools/export.py
+      - run: |
+          mkdir -p docs
+          npm install --no-save --ignore-scripts playwright@1.56.1
+          python3 -m http.server 8010 -d dist --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          node tools/check.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalogo
+          path: |
+            dist/
+            docs/*.jpg
+  guardar:
+    needs: verificar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: catalogo
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist docs/*.jpg
+          git diff --cached --quiet && exit 0
+          git commit -m "Publica el catálogo 3D verificado y sus capturas"
+          git pull --rebase origin main
+          git push origin HEAD:main
