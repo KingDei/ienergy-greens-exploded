@@ -1,8 +1,10 @@
 # iEnergy · Catálogo interactivo 3D
 
-**[Explorar la demo ↗](https://ienergy-greens-exploded.kingdei.chatgpt.site/)** · [Arquitectura](#arquitectura)
+**[Explorar la demo ↗](https://ienergy-greens-exploded.kingdei.chatgpt.site/)** · [Arquitectura](#arquitectura) · [Ejecución local](#ejecución-local)
 
 Gira el envase para leer la etiqueta y pulsa **Explorar por dentro** para separar la tapa, el sello, el polvo y el cuerpo con su base. Selecciona una pieza para conocer su función o cambia de producto desde la misma vista.
+
+[![Vista inicial del catálogo de iEnergy](docs/catalogo.jpg)](https://ienergy-greens-exploded.kingdei.chatgpt.site/)
 
 ## Diseño de la experiencia
 
@@ -13,6 +15,8 @@ Gira el envase para leer la etiqueta y pulsa **Explorar por dentro** para separa
 | Golden Shoot | Envase naranja y mezcla cítrica con limón y cúrcuma. |
 
 El recorrido empieza con el envase completo. La vista **Anatomía** separa sus componentes y muestra una ficha para la pieza seleccionada. **Composición** organiza los ingredientes por familias, a partir de la información del empaque.
+
+![Anatomía del envase y ficha de la tapa](docs/anatomia.jpg)
 
 ## Tecnologías
 
@@ -40,3 +44,30 @@ flowchart TD
     B --> G["Composición del producto"]
     E --> H["Envase ensamblado o separado"]
 ```
+
+## Construcción y verificación
+
+Este repositorio conserva la **distribución compilada** del sitio. Los componentes editables originales de React y la configuración de compilación de Sites no están incluidos. El visor se puede ejecutar con un servidor estático, sin instalar dependencias de desarrollo ni configurar una base de datos.
+
+```mermaid
+flowchart TD
+    A["Sitio publicado"] --> B["tools/export.py"]
+    B --> C["HTML, módulos, estilos y fuentes"]
+    C --> D{"¿Funciona en Chrome sin peticiones externas?"}
+    D -->|Sí| E["Guardar dist y capturas en main"]
+    D -->|No| F["Detener la actualización"]
+```
+
+El [flujo de GitHub Actions](https://github.com/KingDei/ienergy-greens-exploded/actions/workflows/catalogo.yml) se inicia manualmente o al actualizar las herramientas o el flujo en `main`. [Playwright](tools/check.cjs) comprueba el lienzo de Three.js, abre la anatomía y verifica la ficha de la tapa en los tres productos.
+
+## Ejecución local
+
+Con Git y Python 3 instalados, ejecuta lo siguiente en la terminal.
+
+```bash
+git clone https://github.com/KingDei/ienergy-greens-exploded.git
+cd ienergy-greens-exploded
+python3 -m http.server 8010 --bind 127.0.0.1 --directory dist
+```
+
+Abre [http://127.0.0.1:8010](http://127.0.0.1:8010) en un navegador con WebGL. Sirve `dist/` desde la raíz del servidor porque la página busca sus recursos en `/assets/`.
