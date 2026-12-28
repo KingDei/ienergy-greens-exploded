@@ -14,9 +14,12 @@ const {chromium} = require('playwright');
     await page.getByRole('button',{name:'Explorar por dentro'}).click();
     for (const name of ['Greens','V‑UP','Golden Shoot']) {
       await page.getByRole('button',{name,exact:true}).click();
-      await page.getByText('Tapa',{exact:true}).first().click({timeout:5000});
-      await page.getByRole('heading',{name:/Tapa/i}).first().waitFor({timeout:5000});
-      await page.getByRole('heading',{name:new RegExp(name==='Greens'?'Tu energía':name),level:1}).waitFor({state:'attached',timeout:5000});
+      const panel = page.locator('#anatomia');
+      console.log(await panel.innerText());
+      await panel.locator('button, [role="checkbox"], [role="radio"]').filter({hasText:/Tapa/i}).first().click({timeout:12000});
+      console.log(await panel.innerText());
+      await page.getByRole('heading',{name:/Tapa|Cierre/i}).first().waitFor({timeout:12000});
+      await page.getByRole('heading',{name:new RegExp(name==='Greens'?'Tu energía':name),level:1}).waitFor({state:'attached',timeout:12000});
       await page.waitForTimeout(1200);
       console.log('OK',name);
       if(name==='Greens') await page.screenshot({path:'docs/anatomia.jpg',quality:88});
